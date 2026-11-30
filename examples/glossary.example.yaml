@@ -1,0 +1,31 @@
+# Example glossary — copy, edit, upload in the UI (or pass --glossary).
+# Values are examples only; replace them with the real meeting vocabulary.
+
+participants:
+  - name: Anna Kowalska
+    role: product owner
+    aliases: [Анна, Ania]
+  - name: Piotr Nowak
+    role: backend engineer
+    aliases: [Пётр, Петр, Piotrek]
+  - name: Marina Ivanova
+    role: QA
+    aliases: [Марина]
+
+companies:
+  - Acme Sp. z o.o.
+  - ООО «Ромашка»
+
+terms:
+  - term: транскрибация
+  - term: diarization
+  - canonical: интеграция
+    aliases: [интеграцыя, integracja]
+  - canonical: репозиторий
+    aliases: [репозитарий, repozytorium]
+  - term: Kubernetes
+  - term: CI/CD
+
+expressions:
+  - "na koniec dnia"
+  - "созвон в четверг"

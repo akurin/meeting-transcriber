@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/
+jobs/
+uploads/
+data/fleurs_raw/
+data/fixtures/*.wav
+data/fixtures/*.json
+.streamlit/secrets.toml
+*.part
+*.tmp

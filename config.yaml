@@ -1,0 +1,97 @@
+# Meeting Transcriber configuration.
+# Values here are defaults; the Streamlit UI can override the processing-related
+# ones for a single job without editing this file.
+
+project:
+  name: "Meeting Transcriber"
+
+paths:
+  models_dir: "models"
+  jobs_dir: "jobs"
+
+audio:
+  sample_rate: 16000
+  mono: true
+  # Long recordings are cut into chunks at low-energy points so that a failed
+  # chunk does not force the whole recording to be processed again.
+  chunk_seconds: 600
+  chunk_search_seconds: 20
+
+transcription:
+  # auto -> use MLX (Metal/Apple GPU) on Apple Silicon when mlx-whisper is
+  # installed, otherwise faster-whisper on CPU. Set "mlx" or
+  # "faster-whisper" to force one backend.
+  backend: "auto"
+  # large-v3-turbo is the primary model. Any faster-whisper model name works
+  # (large-v3, medium, small, base, tiny or a local directory).
+  model: "large-v3-turbo"
+  # Optional override for the MLX-converted HF repo or local model path.
+  # Empty maps common names automatically (e.g. mlx-community/whisper-large-v3-turbo).
+  mlx_model: ""
+  device: "auto"            # auto | cpu | cuda
+  compute_type: "auto"      # auto -> float16 on CUDA, int8 on CPU
+  # Used by faster-whisper. MLX Whisper 0.4.x uses greedy decoding only.
+  beam_size: 5
+  vad_filter: true
+  word_timestamps: true
+  condition_on_previous_text: false
+  # auto | ru | pl | en (auto lets Whisper detect the dominant language of a chunk)
+  language: "auto"
+  # adaptive   - recommended: detect language per VAD utterance, transcribe each
+  #              language run in its own language (handles whole Polish
+  #              sentences inside a Russian meeting)
+  # auto       - one Whisper pass per chunk, automatic language detection
+  # hybrid     - one pass + targeted re-decode of segments whose script does not
+  #              match the detected language (cheap, but cannot fix a chunk that
+  #              was decoded entirely in the wrong language)
+  # per_segment- transcribe each VAD utterance independently with detection
+  # fixed      - force the language above for the entire recording
+  language_mode: "adaptive"
+  # Re-decode a mismatch segment only when it is at least this long. Very short
+  # segments do not carry enough phonetic evidence for reliable detection.
+  repair_min_duration: 1.0
+  latin_ratio_threshold: 0.60
+  initial_prompt: ""
+  glossary_prompt: true
+  hotwords: false
+  download_root: "models/whisper"
+  cpu_threads: 0             # 0 = let CTranslate2 decide
+  num_workers: 1
+
+diarization:
+  # auto tries the gated pyannote end-to-end pipeline when a Hugging Face token
+  # is available, then falls back to the local pyannote-embedding engine.
+  engine: "auto"             # auto | pyannote | embedding
+  model: "pyannote/speaker-diarization-3.1"
+  embedding_model: "pyannote/wespeaker-voxceleb-resnet34-LM"
+  num_speakers: 3
+  # Force exactly three clusters whenever enough speech exists. Set to false to
+  # let the clustering decide (useful for testing / unusual recordings).
+  force_num_speakers: true
+  device: "auto"
+  window_seconds: 2.5
+  step_seconds: 0.5
+  min_speech_seconds: 0.25
+  min_turn_seconds: 0.35
+  min_cluster_seconds: 4.0
+  # Two centroids closer than this (cosine distance margin) are treated as an
+  # overlap candidate rather than silently assigning one speaker.
+  overlap_margin: 0.27
+  hf_token_env: "HF_TOKEN"
+
+alignment:
+  # faster-whisper word timestamps are the primary path. WhisperX is optional
+  # and only used when installed and enabled.
+  use_whisperx: false
+  whisperx_model_ru: "jonatasgrosman/wav2vec2-large-xlsr-53-russian"
+  whisperx_model_pl: "jonatasgrosman/wav2vec2-large-xlsr-53-polish"
+
+glossary:
+  fuzzy_threshold: 0.82
+  min_term_length: 4
+
+export:
+  docx_page_size: "A4"
+
+logging:
+  level: "INFO"

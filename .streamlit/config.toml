@@ -1,0 +1,8 @@
+[server]
+# OBS recordings can be large. Streamlit buffers uploads; for very large files
+# use the CLI (scripts/transcribe_cli.py) instead of the browser uploader.
+maxUploadSize = 8192
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false
