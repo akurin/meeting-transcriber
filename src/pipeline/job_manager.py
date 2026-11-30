@@ -84,6 +84,7 @@ def diarization_fingerprint(settings: Settings, track_index: int) -> dict[str, A
         "model": d.model,
         "embedding_model": d.embedding_model,
         "num_speakers": d.num_speakers,
+        "max_speakers": d.max_speakers,
         "force_num_speakers": d.force_num_speakers,
         "window_seconds": d.window_seconds,
         "step_seconds": d.step_seconds,

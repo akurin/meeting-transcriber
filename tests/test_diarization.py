@@ -66,6 +66,24 @@ def test_three_speaker_diarization_metrics(three_speakers: Path, fixture_manifes
 
 @pytest.mark.slow
 @pytest.mark.integration
+def test_auto_speaker_count_is_not_hardcoded_to_three(three_speakers: Path) -> None:
+    settings = Settings.load().with_overrides(
+        diarization={
+            "engine": "embedding",
+            "num_speakers": 3,
+            "max_speakers": 8,
+            "force_num_speakers": False,
+            "device": "cpu",
+        }
+    )
+    result = EmbeddingDiarizer(settings).diarize(three_speakers)
+    # The fixture has three voices; auto detection should find them without a
+    # hard-coded "exactly three" constraint.
+    assert result.num_speakers == 3
+
+
+@pytest.mark.slow
+@pytest.mark.integration
 def test_two_speaker_interruption_does_not_crash(interrupt_fixture: Path) -> None:
     diarizer = EmbeddingDiarizer(_settings(2))
     result = diarizer.diarize(interrupt_fixture)

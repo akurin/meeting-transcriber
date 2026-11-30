@@ -26,7 +26,7 @@ pyannote diarization (whole file, global)
     │        │
     │        └──► diarization.json + diarization.rttm
     ▼
-speaker turns (SPEAKER_01..03, stable by first appearance)
+speaker turns (SPEAKER_01..N, stable by first appearance)
     │
     ▼
 word↔turn overlap assignment ──► sentence merge ──► glossary correction

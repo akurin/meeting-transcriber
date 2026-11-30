@@ -143,11 +143,12 @@ def _build_settings() -> Settings:
     device = st.session_state.get("device", settings.transcription.device)
     compute_type = st.session_state.get("compute_type", settings.transcription.compute_type)
     speakers = int(st.session_state.get("speakers", settings.diarization.num_speakers))
+    max_speakers = int(st.session_state.get("max_speakers", settings.diarization.max_speakers))
     engine = st.session_state.get("diar_engine", settings.diarization.engine)
     chunk_minutes = float(st.session_state.get("chunk_minutes", settings.audio.chunk_seconds / 60))
     beam_size = int(st.session_state.get("beam_size", settings.transcription.beam_size))
     word_timestamps = bool(st.session_state.get("word_timestamps", True))
-    force_speakers = bool(st.session_state.get("force_speakers", True))
+    force_speakers = bool(st.session_state.get("force_speakers", settings.diarization.force_num_speakers))
     return settings.with_overrides(
         audio={"chunk_seconds": int(max(1, chunk_minutes) * 60)},
         transcription={
@@ -164,6 +165,7 @@ def _build_settings() -> Settings:
         diarization={
             "engine": engine,
             "num_speakers": speakers,
+            "max_speakers": max_speakers,
             "force_num_speakers": force_speakers,
             "device": device,
         },
@@ -276,12 +278,20 @@ def _render_sidebar(settings: Settings) -> None:
             and st.session_state.get("language") == "auto"
         ):
             st.warning("Fixed strategy needs a concrete language (ru, pl or en).")
-        st.number_input("Expected speakers", min_value=1, max_value=10, value=3, step=1, key="speakers")
+        st.number_input(
+            "Expected speakers",
+            min_value=1,
+            max_value=10,
+            value=settings.diarization.num_speakers,
+            step=1,
+            key="speakers",
+            help="A hint when auto-detection is enabled. Turn on forcing when you know the exact count.",
+        )
         st.checkbox(
             "Force exactly this many speakers",
-            value=True,
+            value=settings.diarization.force_num_speakers,
             key="force_speakers",
-            help="Forces the clustering to produce the requested number of voices when enough speech exists.",
+            help="Off = estimate 2..max_speakers voices. On = require exactly the number above.",
         )
         st.selectbox(
             "Diarization engine",
@@ -299,6 +309,15 @@ def _render_sidebar(settings: Settings) -> None:
         )
 
         with st.expander("Advanced"):
+            st.number_input(
+                "Maximum speakers when auto-detecting",
+                min_value=2,
+                max_value=10,
+                value=settings.diarization.max_speakers,
+                step=1,
+                key="max_speakers",
+                help="Only used when 'Force exactly this many speakers' is off.",
+            )
             st.number_input(
                 "Chunk length (minutes)",
                 min_value=1.0,
@@ -504,7 +523,7 @@ def _render_format_help() -> None:
             """
 - Extracts the selected audio track with FFmpeg to **16 kHz mono WAV** and keeps the original file.
 - Transcribes locally with **faster-whisper large-v3-turbo** in `transcribe` mode. Nothing is translated.
-- Separates voices with **pyannote.audio** and assigns stable `SPEAKER_01..03` IDs.
+- Separates voices with **pyannote.audio** and assigns stable `SPEAKER_01..N` IDs.
 - Aligns words to speakers and exports **TXT, DOCX, JSON**.
 - Speaker IDs are voice clusters, not real identities. Names are only shown when you supply them.
 - A summary is only included if you write/paste one; the app does not fabricate meeting content.

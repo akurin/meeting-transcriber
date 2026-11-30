@@ -78,15 +78,18 @@ class DiarizationSettings:
     engine: str = "auto"
     model: str = "pyannote/speaker-diarization-3.1"
     embedding_model: str = "pyannote/wespeaker-voxceleb-resnet34-LM"
+    # Expected/hint count. When force_num_speakers is false the engine estimates
+    # the number of voices up to max_speakers.
     num_speakers: int = 3
-    force_num_speakers: bool = True
+    max_speakers: int = 8
+    force_num_speakers: bool = False
     device: str = "auto"
     window_seconds: float = 2.5
     step_seconds: float = 0.5
     min_speech_seconds: float = 0.25
     min_turn_seconds: float = 0.35
     min_cluster_seconds: float = 4.0
-    overlap_margin: float = 0.12
+    overlap_margin: float = 0.27
     hf_token_env: str = "HF_TOKEN"
 
 

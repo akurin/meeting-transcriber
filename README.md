@@ -1,9 +1,10 @@
 # Meeting Transcriber — local Russian–Polish ASR
 
-Local, privacy-preserving transcription for OBS meeting recordings where three
-participants speak mostly Russian and frequently switch to Polish words,
-phrases, or whole sentences. The app never translates: the transcript keeps the
-original Cyrillic and Latin text.
+Local, privacy-preserving transcription for OBS meeting recordings where the
+participants usually speak mostly Russian and frequently switch to Polish words,
+phrases, or whole sentences. The participant count is configurable and can be
+auto-detected; three is only the default hint, not a requirement. The app never
+translates: the transcript keeps the original Cyrillic and Latin text.
 
 **What you get**
 
@@ -12,8 +13,9 @@ original Cyrillic and Latin text.
 - Local **faster-whisper large-v3-turbo** transcription (`transcribe`, never
   `translate`) with an adaptive Russian/Polish language strategy. On Apple
   Silicon, optional **MLX/Metal** acceleration is available.
-- **pyannote.audio** speaker diarization, stable `SPEAKER_01..03` IDs, exactly
-  three speakers by default, overlap flags and manual correction.
+- **pyannote.audio** speaker diarization, stable `SPEAKER_01..N` IDs, a
+  configurable/auto-detected speaker count (default hint: 3), overlap flags and
+  manual correction.
 - Word-level timestamps from faster-whisper DTW, sentence-level dialogue, and a
   segment-level fallback when word alignment is unreliable.
 - TXT, DOCX and JSON exports; the JSON contains words, speakers, language and
@@ -146,7 +148,9 @@ To enable the gated pipeline:
 2. **Inspect tracks.** If OBS recorded multiple audio tracks (mix, microphone,
    desktop), choose the one with the participants. The app shows codec,
    channels, language tags and title.
-3. Set **Expected speakers** (default 3), model, device and precision.
+3. Set **Expected speakers** (default hint: 3), model, device and precision.
+   Leave **Force exactly this many speakers** off for automatic detection, or
+   enable it when you know the exact count.
 4. Choose a **language strategy**:
 
    | Strategy | What it does | When to use |
@@ -272,15 +276,19 @@ The glossary is used twice:
 
 ## 6. Speaker diarization
 
-- Default: exactly three speakers (`num_speakers=3`,
-  `force_num_speakers=true`) when enough speech exists.
+- Default: automatic detection of up to `max_speakers` (8 by default).
+  `num_speakers=3` is a hint, not a hard limit when
+  `force_num_speakers=false`.
+- Enable **Force exactly this many speakers** (or set
+  `force_num_speakers=true`) when the count is known. This is useful for the
+  three-person case and for controlled tests.
 - Stable IDs are assigned by **first speaking time**, globally over the whole
   recording. IDs do not change between chunks or reruns with the same engine.
 - The end-to-end pyannote pipeline handles interruptions/overlapping speech
   natively.
 - The ungated embedding engine builds 2.5-second voiced windows, extracts pyannote
   WeSpeaker embeddings, clusters them with cosine agglomerative clustering
-  constrained to the requested speaker count, and derives a 100 ms speaker
+  (auto-detected or forced speaker count), and derives a 100 ms speaker
   timeline. Ambiguous windows are marked `overlap` with candidate speakers.
 - Overlapping speech is **not silently discarded**: every word is assigned to
   the speaker with the largest temporal overlap, and the word/segment carries
@@ -591,7 +599,7 @@ validate on your own recordings.
 | CUDA `cublas`/`cudnn` error | Install matching CUDA runtime/cuDNN or use CPU int8. |
 | GPU out of memory | Lower batch/window is internal; use CPU for very long files or a smaller model. |
 | Wrong language / transliterated words | Use `adaptive`, not `auto`; check that the selected track is the participants’ microphone, not a silent/desktop track. |
-| Only 2 speakers found | One participant may be silent/unclear; check the recording; `force_num_speakers` with 3 will split only when there is enough speech. Manually relabel. |
+| Wrong number of speakers found | Check the recording and the auto-detection range (`max_speakers`); enable **Force exactly this many speakers** when the count is known, or relabel manually. |
 | No word timestamps | Use a model/settings with `word_timestamps: true`; fallback is segment-level by design. |
 | DOCX export fails | `result.json` is already saved. Fix the issue (usually a locked file/permission) and press Save/Re-export. |
 | Upload too large | `streamlit run app.py --server.maxUploadSize 4096` (MB). OBS files are often large; extraction happens locally. |
@@ -604,8 +612,8 @@ validate on your own recordings.
 - [x] Launch locally with `streamlit run app.py`.
 - [x] Upload an OBS video and inspect/select audio tracks.
 - [x] Process long recordings in checkpoints and resume.
-- [x] Three stable `SPEAKER_01..03` IDs (default/forced, tested on real 3-voice
-  speech).
+- [x] Stable `SPEAKER_01..N` IDs for the configured/detected speaker count
+  (three-voice speech is covered by the regression test).
 - [x] Russian and Polish preserved in original scripts; no translation.
 - [x] Dialogue timestamps and word timestamps where supported.
 - [x] Edit text and speaker assignments in the UI; bulk relabel.

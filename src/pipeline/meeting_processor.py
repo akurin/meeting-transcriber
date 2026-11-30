@@ -410,7 +410,7 @@ class MeetingProcessor:
             recording_duration=round(media.duration or wav_duration(self.job.wav_path), 3),
             created_at=utc_now(),
             participants=self.glossary.participant_names() if self.glossary else [],
-            speaker_count=self.settings.diarization.num_speakers,
+            speaker_count=len({s.speaker_id for s in merged}),
             source_track=track_index,
             language_mode=self.settings.transcription.language_mode,
             transcriber_model=self.settings.transcription.model,

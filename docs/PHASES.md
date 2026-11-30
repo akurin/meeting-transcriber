@@ -35,7 +35,8 @@ kept runnable, exercised on this machine, and followed by documentation updates.
 - Implemented the gated pyannote end-to-end pipeline path (token required) and
   an always-available ungated pyannote WeSpeaker embedding engine with Silero
   VAD and constrained cosine clustering.
-- Forced three speakers by default, stable IDs by first speaking time, global
+- Tested with three speakers forced; the shipped default auto-detects up to
+  `max_speakers=8`. Stable IDs are assigned by first speaking time, global
   timeline, overlap flags and candidate speakers.
 - Verified on a real three-voice fixture: DER 0.216 and 100% frame-level speaker
   accuracy; two-voice overlap fixture: DER 0.278 with overlap turns flagged.
@@ -73,7 +74,7 @@ kept runnable, exercised on this machine, and followed by documentation updates.
 
 ## Phase 7 — Tests, benchmark and docs
 
-- 53 automated tests pass, including real-model transcription and diarization.
+- 54 automated tests pass, including real-model transcription and diarization.
 - Long 255 s test completes with chunk checkpoints; resume avoids recomputing
   ASR.
 - `scripts/evaluate.py` produced the report in `reports/evaluation.md`.
@@ -90,8 +91,8 @@ kept runnable, exercised on this machine, and followed by documentation updates.
 - Added adapter tests using a stub because this development host is Linux and
   cannot execute MLX. The backend must be validated on the target Mac with real
   Russian/Polish recordings before relying on its accuracy numbers.
-- The 48-test CPU suite remains green; 5 backend/adapter tests bring the total
-  to 53.
+- The CPU integration suite remains green; backend/adapter/auto-count tests
+  bring the total to 54.
 
 ## Final measured snapshot
 

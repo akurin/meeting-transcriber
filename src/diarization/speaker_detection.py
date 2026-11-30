@@ -348,7 +348,9 @@ class EmbeddingDiarizer:
             k = max_k
         else:
             best_k, best_score = 1, -1.0
-            for candidate in range(2, min(4, n) + 1):
+            # Auto mode is not capped at three: evaluate 2..max_speakers.
+            upper = max(2, min(int(cfg.max_speakers), n))
+            for candidate in range(2, upper + 1):
                 try:
                     trial = AgglomerativeClustering(
                         n_clusters=candidate, metric="cosine", linkage="average"

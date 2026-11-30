@@ -61,7 +61,7 @@ Use a smaller model only for functional smoke tests, not for accuracy claims.
 - `test_transcription.py` — real Russian, Polish and alternating RU/PL speech;
   WER/CER, script preservation, language accuracy and per-language WER.
 - `test_diarization.py` — real three-speaker DER, speaker accuracy, timestamp
-  MAE, true-overlap fixture and stable IDs.
+  MAE, true-overlap fixture, stable IDs and auto speaker-count detection.
 - `test_pipeline.py` — full pipeline, chunk checkpoints, exports, resume and a
   255 s recording.
 - `test_glossary.py`, `test_merger.py`, `test_export.py`,

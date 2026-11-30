@@ -64,10 +64,11 @@ diarization:
   engine: "auto"             # auto | pyannote | embedding
   model: "pyannote/speaker-diarization-3.1"
   embedding_model: "pyannote/wespeaker-voxceleb-resnet34-LM"
+  # Expected/hint number of participants. The default is a hint, not a hard
+  # limit: set force_num_speakers=true when the count is known exactly.
   num_speakers: 3
-  # Force exactly three clusters whenever enough speech exists. Set to false to
-  # let the clustering decide (useful for testing / unusual recordings).
-  force_num_speakers: true
+  max_speakers: 8
+  force_num_speakers: false
   device: "auto"
   window_seconds: 2.5
   step_seconds: 0.5
